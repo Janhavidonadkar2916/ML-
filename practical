@@ -1,0 +1,562 @@
+# ============================================================================
+# AIM 1: NumPy for Numerical Operations and Matrix Computations
+# ============================================================================
+
+import numpy as np
+
+print("="*60)
+print("AIM 1: NumPy Operations")
+print("="*60)
+
+# Array creation and manipulation
+arr1 = np.array([1, 2, 3, 4, 5])
+arr2 = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+
+print("\n1D Array:", arr1)
+print("2D Array:\n", arr2)
+
+# Basic operations
+print("\nArray Operations:")
+print("Mean:", np.mean(arr1))
+print("Standard Deviation:", np.std(arr1))
+print("Sum:", np.sum(arr1))
+
+# Matrix operations
+matrix_a = np.array([[1, 2], [3, 4]])
+matrix_b = np.array([[5, 6], [7, 8]])
+
+print("\nMatrix A:\n", matrix_a)
+print("Matrix B:\n", matrix_b)
+print("Matrix Multiplication:\n", np.dot(matrix_a, matrix_b))
+print("Matrix Transpose:\n", matrix_a.T)
+print("Matrix Inverse:\n", np.linalg.inv(matrix_a))
+
+# Reshaping and indexing
+arr_reshape = np.arange(12).reshape(3, 4)
+print("\nReshaped Array (3x4):\n", arr_reshape)
+print("Slicing [0:2, 1:3]:\n", arr_reshape[0:2, 1:3])
+
+
+# ============================================================================
+# AIM 2: Pandas for Data Manipulation and DataFrames
+# ============================================================================
+
+import pandas as pd
+
+print("\n" + "="*60)
+print("AIM 2: Pandas Data Manipulation")
+print("="*60)
+
+# Creating DataFrames
+data = {
+    'Name': ['Alice', 'Bob', 'Charlie', 'David', 'Eve'],
+    'Age': [25, 30, 35, 40, 28],
+    'Salary': [50000, 60000, 70000, 80000, 55000],
+    'Department': ['HR', 'IT', 'Finance', 'IT', 'HR']
+}
+
+df = pd.DataFrame(data)
+print("\nDataFrame:\n", df)
+
+# Basic operations
+print("\nDataFrame Info:")
+print(df.info())
+print("\nDescriptive Statistics:\n", df.describe())
+
+# Filtering and selection
+print("\nEmployees in IT Department:\n", df[df['Department'] == 'IT'])
+print("\nEmployees with Salary > 60000:\n", df[df['Salary'] > 60000])
+
+# GroupBy operations
+print("\nAverage Salary by Department:\n", df.groupby('Department')['Salary'].mean())
+
+# Adding new columns
+df['Bonus'] = df['Salary'] * 0.1
+print("\nDataFrame with Bonus Column:\n", df)
+
+
+# ============================================================================
+# AIM 3: Data Cleaning and Preprocessing
+# ============================================================================
+
+print("\n" + "="*60)
+print("AIM 3: Data Cleaning and Preprocessing")
+print("="*60)
+
+# Creating dataset with missing values and outliers
+data_dirty = {
+    'Feature1': [1, 2, np.nan, 4, 5, 100],
+    'Feature2': [10, np.nan, 30, 40, 50, 60],
+    'Feature3': ['A', 'B', 'A', 'C', 'B', 'A'],
+    'Target': [0, 1, 0, 1, 0, 1]
+}
+
+df_dirty = pd.DataFrame(data_dirty)
+print("\nOriginal Data with Issues:\n", df_dirty)
+
+# Handling missing values
+print("\nMissing Values Count:\n", df_dirty.isnull().sum())
+
+# Fill missing values with mean
+df_clean = df_dirty.copy()
+df_clean['Feature1'].fillna(df_clean['Feature1'].mean(), inplace=True)
+df_clean['Feature2'].fillna(df_clean['Feature2'].median(), inplace=True)
+
+print("\nData After Handling Missing Values:\n", df_clean)
+
+# Encoding categorical variables
+from sklearn.preprocessing import LabelEncoder
+
+le = LabelEncoder()
+df_clean['Feature3_Encoded'] = le.fit_transform(df_clean['Feature3'])
+print("\nData with Encoded Categories:\n", df_clean)
+
+# Scaling features
+from sklearn.preprocessing import StandardScaler
+
+scaler = StandardScaler()
+features_to_scale = ['Feature1', 'Feature2']
+df_clean[features_to_scale] = scaler.fit_transform(df_clean[features_to_scale])
+print("\nData After Scaling:\n", df_clean)
+
+
+# ============================================================================
+# AIM 4: Linear Regression
+# ============================================================================
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+import matplotlib.pyplot as plt
+
+print("\n" + "="*60)
+print("AIM 4: Linear Regression")
+print("="*60)
+
+# Generate sample data
+np.random.seed(42)
+X = np.random.rand(100, 1) * 10
+y = 2.5 * X + 5 + np.random.randn(100, 1) * 2
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Train model
+lr_model = LinearRegression()
+lr_model.fit(X_train, y_train)
+
+# Predictions
+y_pred = lr_model.predict(X_test)
+
+# Evaluation
+mse = mean_squared_error(y_test, y_pred)
+r2 = r2_score(y_test, y_pred)
+
+print(f"\nLinear Regression Results:")
+print(f"Coefficient: {lr_model.coef_[0][0]:.4f}")
+print(f"Intercept: {lr_model.intercept_[0]:.4f}")
+print(f"Mean Squared Error: {mse:.4f}")
+print(f"R² Score: {r2:.4f}")
+
+# Visualization
+plt.figure(figsize=(10, 6))
+plt.scatter(X_test, y_test, color='blue', label='Actual')
+plt.plot(X_test, y_pred, color='red', linewidth=2, label='Predicted')
+plt.xlabel('X')
+plt.ylabel('y')
+plt.title('Linear Regression: Actual vs Predicted')
+plt.legend()
+plt.grid(True)
+plt.savefig('linear_regression.png')
+print("\nPlot saved as 'linear_regression.png'")
+
+
+# ============================================================================
+# AIM 5: Logistic Regression for Classification
+# ============================================================================
+
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import classification_report, confusion_matrix, accuracy_score
+from sklearn.datasets import make_classification
+
+print("\n" + "="*60)
+print("AIM 5: Logistic Regression")
+print("="*60)
+
+# Generate classification dataset
+X, y = make_classification(n_samples=500, n_features=2, n_redundant=0, 
+                          n_informative=2, random_state=42, n_clusters_per_class=1)
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Train model
+log_reg = LogisticRegression(random_state=42)
+log_reg.fit(X_train, y_train)
+
+# Predictions
+y_pred = log_reg.predict(X_test)
+
+# Evaluation
+accuracy = accuracy_score(y_test, y_pred)
+conf_matrix = confusion_matrix(y_test, y_pred)
+
+print(f"\nLogistic Regression Results:")
+print(f"Accuracy: {accuracy:.4f}")
+print(f"\nConfusion Matrix:\n{conf_matrix}")
+print(f"\nClassification Report:\n{classification_report(y_test, y_pred)}")
+
+
+# ============================================================================
+# AIM 6: PCA for Dimensionality Reduction
+# ============================================================================
+
+from sklearn.decomposition import PCA
+from sklearn.datasets import load_iris
+
+print("\n" + "="*60)
+print("AIM 6: PCA - Dimensionality Reduction")
+print("="*60)
+
+# Load dataset
+iris = load_iris()
+X = iris.data
+y = iris.target
+
+# Standardize
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# Apply PCA
+pca = PCA()
+X_pca = pca.fit_transform(X_scaled)
+
+# Results
+print(f"\nExplained Variance Ratio: {pca.explained_variance_ratio_}")
+print(f"Cumulative Variance: {np.cumsum(pca.explained_variance_ratio_)}")
+
+# Scree Plot
+plt.figure(figsize=(12, 5))
+
+plt.subplot(1, 2, 1)
+plt.bar(range(1, len(pca.explained_variance_ratio_) + 1), pca.explained_variance_ratio_)
+plt.xlabel('Principal Component')
+plt.ylabel('Explained Variance Ratio')
+plt.title('Scree Plot')
+plt.grid(True)
+
+# Cumulative Variance Plot
+plt.subplot(1, 2, 2)
+plt.plot(range(1, len(pca.explained_variance_ratio_) + 1), 
+         np.cumsum(pca.explained_variance_ratio_), marker='o')
+plt.xlabel('Number of Components')
+plt.ylabel('Cumulative Explained Variance')
+plt.title('Cumulative Variance Plot')
+plt.grid(True)
+
+plt.tight_layout()
+plt.savefig('pca_plots.png')
+print("\nPCA plots saved as 'pca_plots.png'")
+
+# 2D PCA visualization
+pca_2d = PCA(n_components=2)
+X_pca_2d = pca_2d.fit_transform(X_scaled)
+
+plt.figure(figsize=(8, 6))
+for i in range(3):
+    plt.scatter(X_pca_2d[y == i, 0], X_pca_2d[y == i, 1], label=iris.target_names[i])
+plt.xlabel('First Principal Component')
+plt.ylabel('Second Principal Component')
+plt.title('PCA - 2D Projection of Iris Dataset')
+plt.legend()
+plt.grid(True)
+plt.savefig('pca_2d.png')
+print("2D PCA plot saved as 'pca_2d.png'")
+
+
+# ============================================================================
+# AIM 7: K-Nearest Neighbors (KNN) Classification
+# ============================================================================
+
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import confusion_matrix, accuracy_score
+
+print("\n" + "="*60)
+print("AIM 7: K-Nearest Neighbors (KNN)")
+print("="*60)
+
+# Using Iris dataset
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Standardize
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+# Train KNN model
+knn = KNeighborsClassifier(n_neighbors=5)
+knn.fit(X_train_scaled, y_train)
+
+# Predictions
+y_pred_knn = knn.predict(X_test_scaled)
+
+# Evaluation
+accuracy_knn = accuracy_score(y_test, y_pred_knn)
+conf_matrix_knn = confusion_matrix(y_test, y_pred_knn)
+
+print(f"\nKNN Results (k=5):")
+print(f"Accuracy: {accuracy_knn:.4f}")
+print(f"\nConfusion Matrix:\n{conf_matrix_knn}")
+print(f"\nClassification Report:\n{classification_report(y_test, y_pred_knn, target_names=iris.target_names)}")
+
+# Testing different k values
+k_values = range(1, 21)
+accuracies = []
+
+for k in k_values:
+    knn_temp = KNeighborsClassifier(n_neighbors=k)
+    knn_temp.fit(X_train_scaled, y_train)
+    y_pred_temp = knn_temp.predict(X_test_scaled)
+    accuracies.append(accuracy_score(y_test, y_pred_temp))
+
+plt.figure(figsize=(10, 6))
+plt.plot(k_values, accuracies, marker='o')
+plt.xlabel('k Value')
+plt.ylabel('Accuracy')
+plt.title('KNN Accuracy vs k Value')
+plt.grid(True)
+plt.savefig('knn_k_analysis.png')
+print("\nKNN k-value analysis plot saved as 'knn_k_analysis.png'")
+
+
+# ============================================================================
+# AIM 8: Naïve Bayes Classifier
+# ============================================================================
+
+from sklearn.naive_bayes import GaussianNB
+
+print("\n" + "="*60)
+print("AIM 8: Naïve Bayes Classifier")
+print("="*60)
+
+# Train Naive Bayes model
+nb_model = GaussianNB()
+nb_model.fit(X_train, y_train)
+
+# Predictions
+y_pred_nb = nb_model.predict(X_test)
+
+# Evaluation
+accuracy_nb = accuracy_score(y_test, y_pred_nb)
+conf_matrix_nb = confusion_matrix(y_test, y_pred_nb)
+
+print(f"\nNaïve Bayes Results:")
+print(f"Accuracy: {accuracy_nb:.4f}")
+print(f"\nConfusion Matrix:\n{conf_matrix_nb}")
+print(f"\nClassification Report:\n{classification_report(y_test, y_pred_nb, target_names=iris.target_names)}")
+
+# Prediction probabilities
+y_pred_proba = nb_model.predict_proba(X_test)
+print(f"\nSample Prediction Probabilities (first 5 samples):\n{y_pred_proba[:5]}")
+
+
+# ============================================================================
+# AIM 9: K-Means Clustering
+# ============================================================================
+
+from sklearn.cluster import KMeans
+
+print("\n" + "="*60)
+print("AIM 9: K-Means Clustering")
+print("="*60)
+
+# Apply K-Means
+kmeans = KMeans(n_clusters=3, random_state=42)
+clusters = kmeans.fit_predict(X)
+
+# Results
+print(f"\nCluster Centers:\n{kmeans.cluster_centers_}")
+print(f"Inertia (Within-cluster sum of squares): {kmeans.inertia_:.4f}")
+
+# Elbow method
+inertias = []
+K_range = range(1, 11)
+
+for k in K_range:
+    kmeans_temp = KMeans(n_clusters=k, random_state=42)
+    kmeans_temp.fit(X)
+    inertias.append(kmeans_temp.inertia_)
+
+plt.figure(figsize=(12, 5))
+
+# Elbow plot
+plt.subplot(1, 2, 1)
+plt.plot(K_range, inertias, marker='o')
+plt.xlabel('Number of Clusters (k)')
+plt.ylabel('Inertia')
+plt.title('Elbow Method for Optimal k')
+plt.grid(True)
+
+# Cluster visualization (using first 2 features)
+plt.subplot(1, 2, 2)
+for i in range(3):
+    plt.scatter(X[clusters == i, 0], X[clusters == i, 1], label=f'Cluster {i}')
+plt.scatter(kmeans.cluster_centers_[:, 0], kmeans.cluster_centers_[:, 1], 
+           s=300, c='red', marker='X', edgecolors='black', linewidths=2, label='Centroids')
+plt.xlabel('Sepal Length')
+plt.ylabel('Sepal Width')
+plt.title('K-Means Clustering Results')
+plt.legend()
+plt.grid(True)
+
+plt.tight_layout()
+plt.savefig('kmeans_clustering.png')
+print("\nK-Means clustering plots saved as 'kmeans_clustering.png'")
+
+
+# ============================================================================
+# AIM 10: Mini Project - Complete ML Pipeline
+# ============================================================================
+
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import cross_val_score
+
+print("\n" + "="*60)
+print("AIM 10: Mini Project - Complete ML Pipeline")
+print("="*60)
+print("Project: Iris Species Classification with Multiple Models")
+print("="*60)
+
+# Step 1: Load and explore data
+print("\n1. DATA LOADING AND EXPLORATION")
+print("-" * 40)
+iris = load_iris()
+df_iris = pd.DataFrame(iris.data, columns=iris.feature_names)
+df_iris['species'] = iris.target
+print(f"Dataset Shape: {df_iris.shape}")
+print(f"\nFirst 5 rows:\n{df_iris.head()}")
+print(f"\nDataset Statistics:\n{df_iris.describe()}")
+
+# Step 2: Data preprocessing
+print("\n2. DATA PREPROCESSING")
+print("-" * 40)
+X = iris.data
+y = iris.target
+
+# Standardization
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+print("Features standardized")
+
+# Train-test split
+X_train, X_test, y_train, y_test = train_test_split(X_scaled, y, test_size=0.2, random_state=42)
+print(f"Training set size: {X_train.shape[0]}")
+print(f"Test set size: {X_test.shape[0]}")
+
+# Step 3: Model building and evaluation
+print("\n3. MODEL BUILDING AND EVALUATION")
+print("-" * 40)
+
+models = {
+    'Logistic Regression': LogisticRegression(max_iter=200),
+    'KNN': KNeighborsClassifier(n_neighbors=5),
+    'Naive Bayes': GaussianNB(),
+    'Random Forest': RandomForestClassifier(n_estimators=100, random_state=42)
+}
+
+results = {}
+
+for name, model in models.items():
+    # Train model
+    model.fit(X_train, y_train)
+    
+    # Predictions
+    y_pred = model.predict(X_test)
+    
+    # Cross-validation
+    cv_scores = cross_val_score(model, X_scaled, y, cv=5)
+    
+    # Store results
+    results[name] = {
+        'accuracy': accuracy_score(y_test, y_pred),
+        'cv_mean': cv_scores.mean(),
+        'cv_std': cv_scores.std()
+    }
+    
+    print(f"\n{name}:")
+    print(f"  Test Accuracy: {results[name]['accuracy']:.4f}")
+    print(f"  CV Accuracy: {results[name]['cv_mean']:.4f} (+/- {results[name]['cv_std']:.4f})")
+
+# Step 4: Results visualization
+print("\n4. RESULTS VISUALIZATION")
+print("-" * 40)
+
+fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+
+# Plot 1: Model comparison
+model_names = list(results.keys())
+accuracies = [results[m]['accuracy'] for m in model_names]
+
+axes[0, 0].barh(model_names, accuracies)
+axes[0, 0].set_xlabel('Accuracy')
+axes[0, 0].set_title('Model Comparison - Test Accuracy')
+axes[0, 0].set_xlim([0.8, 1.0])
+
+# Plot 2: Feature importance (using Random Forest)
+rf_model = models['Random Forest']
+feature_importance = rf_model.feature_importances_
+axes[0, 1].barh(iris.feature_names, feature_importance)
+axes[0, 1].set_xlabel('Importance')
+axes[0, 1].set_title('Feature Importance (Random Forest)')
+
+# Plot 3: Confusion matrix for best model
+best_model_name = max(results, key=lambda x: results[x]['accuracy'])
+best_model = models[best_model_name]
+y_pred_best = best_model.predict(X_test)
+cm = confusion_matrix(y_test, y_pred_best)
+
+im = axes[1, 0].imshow(cm, interpolation='nearest', cmap=plt.cm.Blues)
+axes[1, 0].set_title(f'Confusion Matrix - {best_model_name}')
+axes[1, 0].set_xlabel('Predicted Label')
+axes[1, 0].set_ylabel('True Label')
+tick_marks = np.arange(len(iris.target_names))
+axes[1, 0].set_xticks(tick_marks)
+axes[1, 0].set_yticks(tick_marks)
+axes[1, 0].set_xticklabels(iris.target_names, rotation=45)
+axes[1, 0].set_yticklabels(iris.target_names)
+
+# Add text annotations
+for i in range(cm.shape[0]):
+    for j in range(cm.shape[1]):
+        axes[1, 0].text(j, i, format(cm[i, j], 'd'),
+                       ha="center", va="center",
+                       color="white" if cm[i, j] > cm.max() / 2 else "black")
+
+# Plot 4: PCA visualization with clusters
+pca_2d = PCA(n_components=2)
+X_pca = pca_2d.fit_transform(X_scaled)
+
+for i in range(3):
+    axes[1, 1].scatter(X_pca[y == i, 0], X_pca[y == i, 1], 
+                      label=iris.target_names[i], alpha=0.6)
+axes[1, 1].set_xlabel('First Principal Component')
+axes[1, 1].set_ylabel('Second Principal Component')
+axes[1, 1].set_title('PCA Visualization of Classes')
+axes[1, 1].legend()
+axes[1, 1].grid(True)
+
+plt.tight_layout()
+plt.savefig('mini_project_results.png')
+print("Complete results visualization saved as 'mini_project_results.png'")
+
+# Step 5: Final summary
+print("\n5. PROJECT SUMMARY")
+print("=" * 60)
+print(f"Best Model: {best_model_name}")
+print(f"Best Accuracy: {results[best_model_name]['accuracy']:.4f}")
+print(f"\nAll models trained and evaluated successfully!")
+print(f"Total number of models compared: {len(models)}")
+print("=" * 60)
+
+print("\n✓ All 10 aims completed successfully!")
+print("✓ Generated plots: linear_regression.png, pca_plots.png, pca_2d.png,")
+print("  knn_k_analysis.png, kmeans_clustering.png, mini_project_results.png")
